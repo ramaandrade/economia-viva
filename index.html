@@ -1,0 +1,2108 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Economia Viva & Cidadania Financeira — Simulador Gamificado</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            institutional: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Chart.js for Macro Dashboard -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- jsPDF for academic report download -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <style>
+    body {
+      background-color: #020617;
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.08) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(99, 102, 241, 0.09) 0px, transparent 50%),
+        radial-gradient(at 50% 100%, rgba(245, 158, 11, 0.06) 0px, transparent 50%);
+      background-attachment: fixed;
+      font-family: 'Inter', sans-serif;
+    }
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.75);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .glass-panel-glow-emerald {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      box-shadow: 0 0 25px rgba(16, 185, 129, 0.12);
+    }
+    .glass-panel-glow-rose {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(244, 63, 94, 0.3);
+      box-shadow: 0 0 25px rgba(244, 63, 94, 0.12);
+    }
+    .glass-panel-glow-amber {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      box-shadow: 0 0 25px rgba(245, 158, 11, 0.12);
+    }
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+    }
+    @keyframes pulseSlow {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.85; transform: scale(0.98); }
+    }
+    .animate-pulse-slow {
+      animation: pulseSlow 3s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-100 flex flex-col justify-between selection:bg-emerald-500 selection:text-white">
+
+  <!-- Printable Academic Dossier (Visible only during Print / PDF generation) -->
+  <div id="print-view" class="hidden print:block p-8 bg-white text-slate-900 font-sans text-xs">
+    <!-- Generated dynamically in JS for printing -->
+  </div>
+
+  <!-- Main Web App Container -->
+  <div class="no-print w-full flex flex-col min-h-screen">
+    
+    <!-- Top Navigation Header -->
+    <header class="sticky top-0 z-40 w-full border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-md">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+        
+        <!-- Brand / Identity -->
+        <div class="flex items-center gap-3 cursor-pointer" onclick="app.resetGame()">
+          <div class="h-10 w-10 rounded-xl bg-gradient-to-tr from-emerald-600 via-teal-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+            <i data-lucide="scale" class="w-5 h-5 text-white"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-base sm:text-lg bg-gradient-to-r from-emerald-400 via-teal-300 to-indigo-300 bg-clip-text text-transparent">
+                Economia Viva
+              </span>
+              <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-emerald-950/80 text-emerald-400 border border-emerald-800/60">
+                PRD v1.0
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-400 hidden sm:block">
+              Simulador Gamificado sob a Perspectiva da Economia Institucional
+            </p>
+          </div>
+        </div>
+
+        <!-- Center Persona / Round Status Pill -->
+        <div id="header-status-pill" class="hidden md:flex items-center gap-3">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <!-- Header Actions -->
+        <div class="flex items-center gap-2">
+          <!-- Macro Dashboard Trigger -->
+          <button
+            onclick="app.openMacroModal()"
+            class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 hover:text-white transition-all active:scale-95 shadow-sm"
+            title="Comparativo: VaR Corporativo vs Gestão de Risco Popular"
+          >
+            <i data-lucide="bar-chart-3" class="w-3.5 h-3.5 text-indigo-400"></i>
+            <span class="hidden sm:inline">Painel Macro (VaR)</span>
+          </button>
+
+          <!-- Report Trigger -->
+          <button
+            id="btn-header-report"
+            onclick="app.openReportModal()"
+            class="hidden items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/50 text-emerald-300 transition-all active:scale-95 shadow-sm"
+            title="Exportar Relatório em PDF para Avaliação"
+          >
+            <i data-lucide="file-text" class="w-3.5 h-3.5 text-emerald-400"></i>
+            <span class="hidden sm:inline">Relatório PDF</span>
+          </button>
+
+          <!-- Audio Mute Toggle -->
+          <button
+            onclick="app.toggleMute()"
+            id="btn-sound-toggle"
+            class="p-2 text-slate-400 hover:text-slate-200 rounded-lg hover:bg-slate-900 transition-colors"
+            title="Ativar/Desativar Efeitos Sonoros"
+          >
+            <i data-lucide="volume-2" class="w-4 h-4 text-emerald-400"></i>
+          </button>
+
+          <!-- Reset Button -->
+          <button
+            id="btn-header-reset"
+            onclick="app.resetGame()"
+            class="hidden p-2 text-slate-400 hover:text-rose-400 rounded-lg hover:bg-slate-900 transition-colors"
+            title="Reiniciar Simulação"
+          >
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      
+      <!-- Metrics Bar (visible when playing or finished) -->
+      <div id="metrics-bar-container" class="hidden w-full mb-6">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <!-- Main Step View Area -->
+      <div id="app-view">
+        <!-- Dynamic Views: PersonaSelector, DecisionRound, InstitutionalLab, FinishedView -->
+      </div>
+
+    </main>
+
+    <!-- Global Footer -->
+    <footer class="w-full border-t border-slate-900 bg-slate-950/80 py-4 text-xs text-slate-500">
+      <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+        <span>Economia Viva & Cidadania Financeira • Aplicação Web para Ensino Superior</span>
+        <span class="text-slate-400">Fundamentos: Custos de Transação (NEI), Path Dependence & Assimetria Tecnológica</span>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- MODAL: Macro Dashboard (VaR Corporativo vs Gestão Popular) -->
+  <div id="modal-macro" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md">
+    <div class="w-full max-w-5xl max-h-[90vh] glass-panel-glow-emerald rounded-2xl border border-slate-700 shadow-2xl flex flex-col overflow-hidden">
+      
+      <div class="p-5 border-b border-slate-800 flex items-center justify-between bg-slate-950/70">
+        <div class="flex items-center gap-3">
+          <div class="p-2.5 rounded-xl bg-indigo-950 text-indigo-400 border border-indigo-700">
+            <i data-lucide="bar-chart-3" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-400">Dashboard de Risco e Estrutura Financeira</span>
+            <h2 class="text-lg sm:text-xl font-bold text-white">Value at Risk (VaR) Corporativo vs. Gestão de Risco Popular</h2>
+          </div>
+        </div>
+        <button onclick="app.closeMacroModal()" class="p-2 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2 px-6 pt-3 border-b border-slate-800 bg-slate-950/40 text-xs font-semibold">
+        <button onclick="app.setMacroTab('comparison')" id="tab-macro-comp" class="px-4 py-2 border-b-2 border-emerald-500 text-emerald-400 bg-emerald-950/30 rounded-t-lg">
+          Comparação Estrutural Lado a Lado
+        </button>
+        <button onclick="app.setMacroTab('spreads')" id="tab-macro-spreads" class="px-4 py-2 border-b-2 border-transparent text-slate-400 hover:text-white">
+          Assimetria de Spreads Bancários
+        </button>
+        <button onclick="app.setMacroTab('lender')" id="tab-macro-lender" class="px-4 py-2 border-b-2 border-transparent text-slate-400 hover:text-white">
+          Lender of Last Resort (Socorro Estatal)
+        </button>
+      </div>
+
+      <div id="macro-modal-content" class="p-6 overflow-y-auto space-y-6">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <div class="p-4 bg-slate-950 border-t border-slate-800 flex justify-end">
+        <button onclick="app.closeMacroModal()" class="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold">
+          Fechar Painel
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- MODAL: Pedagogical Tooltip Guide -->
+  <div id="modal-tooltip" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+    <div class="w-full max-w-2xl glass-panel-glow-emerald rounded-2xl p-6 sm:p-7 border border-slate-700 shadow-2xl relative">
+      <button onclick="app.closeTooltipModal()" class="absolute top-4 right-4 p-2 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <div id="tooltip-modal-body">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <div class="flex justify-end pt-4 border-t border-slate-800 mt-6">
+        <button onclick="app.closeTooltipModal()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs shadow-lg shadow-emerald-950">
+          Entendido, Voltar à Decisão
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Academic Report Dossier & PDF -->
+  <div id="modal-report" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md">
+    <div class="w-full max-w-4xl max-h-[92vh] glass-panel-glow-emerald rounded-2xl border border-slate-700 shadow-2xl flex flex-col overflow-hidden">
+      
+      <div class="p-5 border-b border-slate-800 flex items-center justify-between bg-slate-950/70">
+        <div class="flex items-center gap-3">
+          <div class="p-2.5 rounded-xl bg-emerald-950 text-emerald-400 border border-emerald-700">
+            <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Avaliação Docente & Exportação Acadêmica</span>
+            <h2 class="text-lg sm:text-xl font-bold text-white">Relatório Pedagógico: Economia Viva</h2>
+          </div>
+        </div>
+        <button onclick="app.closeReportModal()" class="p-2 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="report-modal-body" class="p-6 overflow-y-auto space-y-6 text-slate-200 text-xs sm:text-sm">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <div class="p-4 bg-slate-950 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-2">
+          <i data-lucide="printer" class="w-4 h-4"></i>
+          <span>Imprimir Dossiê</span>
+        </button>
+        <div class="flex items-center gap-3">
+          <button onclick="app.closeReportModal()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-400 text-xs font-semibold">
+            Voltar
+          </button>
+          <button onclick="app.downloadPdf()" id="btn-download-pdf" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-bold shadow-lg shadow-emerald-950 flex items-center gap-2">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>Baixar Relatório em PDF</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- APPLICATION LOGIC -->
+  <script>
+    // Audio synthesizer for rich, pleasant gamified UI sounds
+    class SoundManager {
+      constructor() {
+        this.ctx = null;
+        this.isMuted = false;
+      }
+      init() {
+        if (!this.ctx && typeof window !== 'undefined') {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) this.ctx = new AudioContext();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+      playClick() {
+        if (this.isMuted) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(440, this.ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(880, this.ctx.currentTime + 0.05);
+          gain.gain.setValueAtTime(0.08, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.05);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + 0.05);
+        } catch(e) {}
+      }
+      playWarning() {
+        if (this.isMuted) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(220, this.ctx.currentTime);
+          osc.frequency.setValueAtTime(180, this.ctx.currentTime + 0.1);
+          gain.gain.setValueAtTime(0.08, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.2);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + 0.2);
+        } catch(e) {}
+      }
+      playSuccess() {
+        if (this.isMuted) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const freqs = [523.25, 659.25, 783.99, 1046.50];
+          freqs.forEach((f, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f, this.ctx.currentTime + idx * 0.07);
+            gain.gain.setValueAtTime(0.09, this.ctx.currentTime + idx * 0.07);
+            gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + idx * 0.07 + 0.2);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(this.ctx.currentTime + idx * 0.07);
+            osc.stop(this.ctx.currentTime + idx * 0.07 + 0.2);
+          });
+        } catch(e) {}
+      }
+    }
+
+    // GAME STATE & CONTROLLER
+    const app = {
+      sound: new SoundManager(),
+      currentStep: 'persona', // 'persona' | 'playing' | 'lab' | 'finished'
+      currentRoundIndex: 0,
+      selectedPersonaId: 'francisca',
+      selectedPersona: null,
+      macroTab: 'comparison',
+      macroChart: null,
+      
+      // Game State
+      gameState: {
+        liquidity: 150.00,
+        accumulatedDebt: 0.00,
+        effectiveInterestRate: 0.0,
+        dignityIndex: 85,
+        socialCapitalIndex: 75,
+        pathDependenceRisk: 'Baixo'
+      },
+      previousState: null,
+      decisionHistory: [],
+      
+      // Synthesis Lab State
+      selectedProposals: ['moedas-sociais', 'cooperativismo-plataforma'],
+      activeLabDetailId: 'moedas-sociais',
+      synthesisAnswer: '',
+
+      // Student Form Metadata
+      studentName: '',
+      institutionName: 'Universidade Federal / Faculdade de Economia',
+      disciplineName: 'Economia Institucional & Gestão de Riscos',
+
+      // Persona Definitions (From PRD)
+      personas: [
+        {
+          id: 'francisca',
+          name: 'Família de Dona Francisca',
+          role: 'Trabalho Autônomo de Limpeza + Bolsa Família',
+          avatar: '👩🏾‍🦱',
+          description: 'Mãe solo de dois filhos em idade escolar. Renda modesta e despesas inelásticas que consomem praticamente todo o orçamento mensal.',
+          budget: {
+            monthlyIncome: 1850.00,
+            inelasticExpenses: 1628.00, // 88% do PRD
+            inelasticPct: 88.0,
+            initialSavings: 150.00,
+            initialDebt: 0.00,
+            initialDignity: 85,
+            initialSocialCapital: 75,
+            items: [
+              { name: 'Alimentação & Cesta Básica', amount: 820.00 },
+              { name: 'Energia Elétrica & Água', amount: 280.00 },
+              { name: 'Gás de Cozinha (GLP)', amount: 135.00 },
+              { name: 'Medicamentos & Farmácia', amount: 215.00 },
+              { name: 'Transporte Urbano', amount: 178.00 }
+            ]
+          },
+          volatility: 'Risco iminente de déficit estrutural frente a choques inflacionários locais (alimentos e gás).',
+          vulnerabilities: [
+            '88% da renda comprometida em despesas inelásticas biológicas (não adiáveis).',
+            'Ausência total de garantias reais e colaterais para obtenção de crédito justo.',
+            'Sem margem de liquidez para amortecer altas de preços sem recorrer a dívidas.',
+            'Alta dependência de redes vicinais para cuidados das crianças durante as diárias.'
+          ],
+          critique: 'Sob a Nova Economia Institucional (NEI), Dona Francisca enfrenta custos de transação desproporcionais: sem acesso a crédito corporativo subsidiado, qualquer desvio de R$ 100 empurra a família para a espiral de path dependence do rotativo ou agiotagem.'
+        },
+        {
+          id: 'marcos',
+          name: 'Seu Marcos (Microempreendedor)',
+          role: 'Entregador de Aplicativo + Pequenas Reformas',
+          avatar: '🛵',
+          description: 'Trabalhador informal dependente de plataformas digitais de entrega e de bicos manuais de manutenção elétrica e hidráulica.',
+          budget: {
+            monthlyIncome: 2400.00,
+            inelasticExpenses: 2050.00,
+            inelasticPct: 85.4,
+            initialSavings: 280.00,
+            initialDebt: 350.00,
+            initialDignity: 80,
+            initialSocialCapital: 60,
+            items: [
+              { name: 'Combustível & Manutenção Moto', amount: 620.00 },
+              { name: 'Aluguel do Quarto & Comida', amount: 980.00 },
+              { name: 'Plano Celular/Dados de Trabalho', amount: 120.00 },
+              { name: 'Água, Luz e Gás', amount: 240.00 },
+              { name: 'Remédios e Ergonomia', amount: 90.00 }
+            ]
+          },
+          volatility: 'Alta oscilação semanal de ganhos (risco algorítmico da plataforma, bloqueios e dias chuvosos).',
+          vulnerabilities: [
+            'Sem cobertura previdenciária (INSS) em caso de acidente de trânsito ou incapacidade.',
+            'Ativo produtivo (motocicleta) com desgaste acelerado e sem seguro formal acessível.',
+            'Subordinação a algoritmos opacos de distribuição de corridas e tarifas dinâmicas.',
+            'Alvo prioritário de FinTechs com microcrédito digital embutido a juros exorbitantes.'
+          ],
+          critique: 'A assimetria de poder entre o trabalhador plataformizado e as Big Techs transfere todos os riscos operacionais, mecânicos e de saúde para o entregador, enquanto a margem de intermediação é concentrada no monopólio de plataforma.'
+        }
+      ],
+
+      // Scenarios (From PRD Version 1.0)
+      scenarios: [
+        {
+          roundNumber: 1,
+          title: 'Rodada 1: Choque Inflacionário',
+          subtitle: 'Aumento abrupto em itens inelásticos de subsistência',
+          narrative: 'Aumento de 18% na cesta básica e o botijão de gás atinge R$ 135,00. O orçamento mensal entra imediatamente em déficit de R$ 220,00. A subsistência diária está sob pressão.',
+          shockCost: 220.00,
+          shockArea: 'Alimentação e Gás de Cozinha',
+          options: [
+            {
+              id: 'A',
+              title: 'Recorrer ao cheque especial / rotativo do cartão (14% a.m.)',
+              action: 'Cobrir o déficit de R$ 220 com o limite de crédito rotativo pré-aprovado no banco.',
+              badge: 'Juros Predatórios (14% a.m.)',
+              badgeColor: 'rose',
+              impact: { liquidity: 0, debt: 220, interest: 14.0, dignity: -5, socialCapital: 0 },
+              tooltipCategory: 'Institucional',
+              tooltipTitle: 'Tooltip Institucional: A Armadilha do Rotativo',
+              tooltipContent: 'O crédito rotativo transfere a volatilidade sistêmica para a renda familiar via juros predatórios. Sem garantias reais, famílias vulneráveis pagam spreads que ultrapassam 400% ao ano, gerando aprisionamento por dívida (path dependence).',
+              keypoints: [
+                'Custos de transação abusivos aplicados desproporcionalmente a rendas baixas.',
+                'Risco severo de Path Dependence: juros compostos drenam o consumo futuro.',
+                'Assimetria regulatória: o sistema financeiro é blindado enquanto a família assume o choque.'
+              ]
+            },
+            {
+              id: 'B',
+              title: 'Cortar itens básicos de nutrição e remédios contínuos',
+              action: 'Reduzir consumo calórico diário e pular doses de medicamentos essenciais.',
+              badge: 'Degradação da Subsistência',
+              badgeColor: 'amber',
+              impact: { liquidity: 0, debt: 0, interest: 0, dignity: -25, socialCapital: -5 },
+              tooltipCategory: 'Custos de Transação',
+              tooltipTitle: 'Tooltip Didático: Austeridade Biológica Compulsória',
+              tooltipContent: 'Quando a família não possui liquidez nem rede de proteção pública, o choque inflacionário é absorvido pelo próprio corpo humano (privação nutricional). Isso compromete a saúde de longo prazo e aprofunda a desigualdade geracional.',
+              keypoints: [
+                'Inelasticidade biológica: o corte orçamentário reduz o capital humano e a cognição.',
+                'Falsa impressão de equilíbrio financeiro às custas da saúde física familiar.',
+                'Ausência de mecanismos indexadores para trabalhadores informais.'
+              ]
+            },
+            {
+              id: 'C',
+              title: 'Integrar compras coletivas e rede de solidariedade vicinal',
+              action: 'Organizar compra comunitária direta do produtor rural e partilha de botijão com vizinhos.',
+              badge: 'Capital Social & Instituições Informais',
+              badgeColor: 'emerald',
+              impact: { liquidity: -120, debt: 0, interest: 0, dignity: +10, socialCapital: +25 },
+              tooltipCategory: 'Institucional',
+              tooltipTitle: 'Tooltip Institucional: Redes de Reciprocidade Vicinal',
+              tooltipContent: 'A Opção C mobiliza instituições informais de reciprocidade (Elinor Ostrom e Karl Polanyi), contendo o custo de transação da intermediação comercial e preservando o Índice de Dignidade. O capital social atua como seguro mútuo.',
+              keypoints: [
+                'Governança de Bens Comuns: economia de escala popular sem intermediários abusivos.',
+                'Preservação e ganho no Índice de Dignidade e fortalecimento comunitário.',
+                'Construção de infraestruturas locais resilientes a choques macroeconômicos.'
+              ]
+            }
+          ]
+        },
+        {
+          roundNumber: 2,
+          title: 'Rodada 2: Risco Algorítmico & Ativo Produtivo',
+          subtitle: 'Quebra do veículo/instrumento de trabalho do trabalhador',
+          narrative: 'Quebra do veículo de trabalho do entregador / instrumento de diárias. Custo do conserto na oficina: R$ 480,00. Sem o reparo, a renda semanal é totalmente bloqueada.',
+          shockCost: 480.00,
+          shockArea: 'Ativo Produtivo & Geração de Renda',
+          options: [
+            {
+              id: 'A',
+              title: 'Microcrédito digital via aplicativo com taxa oculta de 25% a.m.',
+              action: 'Contratar empréstimo relâmpago no app com retenção direta das corridas futuras.',
+              badge: 'FinTech Predatória (25% a.m.)',
+              badgeColor: 'rose',
+              impact: { liquidity: 0, debt: 480, interest: 25.0, dignity: -10, socialCapital: -5 },
+              tooltipCategory: 'Assimetria Tecnológica',
+              tooltipTitle: 'Tooltip de Assimetria: FinTechs Extrativas',
+              tooltipContent: 'FinTechs predatórias operam sob algoritmos extrativos de alta margem. Usam a conveniência da interface (crédito em 1 clique) para capturar o fluxo de caixa do trabalhador com Custo Efetivo Total superior a 1.000% ao ano.',
+              keypoints: [
+                'Assimetria de Informação e UX persuasiva para ocultação de taxas leoninas.',
+                'Extração algorítmica de renda sobre o trabalhador desprotegido.',
+                'Trava bancária automática transformando o trabalhador em servo por dívida.'
+              ]
+            },
+            {
+              id: 'B',
+              title: 'Acionar Fundo Comunitário / Cooperativa de Crédito Local',
+              action: 'Solicitar apoio ao fundo rotativo solidário gerido pela associação com taxa de 1,5% a.m.',
+              badge: 'Finanças Solidárias & Cooperativismo',
+              badgeColor: 'emerald',
+              impact: { liquidity: 0, debt: 480, interest: 1.5, dignity: +5, socialCapital: +20 },
+              tooltipCategory: 'Institucional',
+              tooltipTitle: 'Tooltip Institucional: Cooperativismo e Retenção de Liquidez',
+              tooltipContent: 'Cooperativas de crédito e fundos comunitários mantêm a poupança circulando no próprio território, fortalecendo a governança local e eliminando o spread financeiro especulativo dos grandes bancos.',
+              keypoints: [
+                'Governança democrática: as regras do jogo são deliberadas pelos cooperados.',
+                'A riqueza gerada permanece no bairro e financia o desenvolvimento local.',
+                'Custos de transação reduzidos pela confiança mútua e aval solidário.'
+              ]
+            },
+            {
+              id: 'C',
+              title: 'Vender eletrodoméstico essencial com 50% de deságio',
+              action: 'Vender a geladeira por R$ 480 para obter o dinheiro do conserto em poucas horas.',
+              badge: 'Descapitalização & Queima de Ativos',
+              badgeColor: 'purple',
+              impact: { liquidity: 0, debt: 0, interest: 0, dignity: -20, socialCapital: 0 },
+              tooltipCategory: 'Custos de Transação',
+              tooltipTitle: 'Tooltip de Mercado: Assimetria nas Vendas Forçadas',
+              tooltipContent: 'Em crises de liquidez aguda, agentes vulneráveis realizam vendas forçadas de liquidação (fire sales) com descontos punitivos. Essa transferência patrimonial descapitaliza a família e encarece o custo de vida diário.',
+              keypoints: [
+                'Mercados imperfeitos: perda de 50% do valor patrimonial do bem familiar.',
+                'Dano colateral ao bem-estar (ex: sem refrigeração, o custo de comida pronta sobe).',
+                'Demonstra a urgência de seguros paramétricos públicos para bens de trabalho.'
+              ]
+            }
+          ]
+        },
+        {
+          roundNumber: 3,
+          title: 'Rodada 3: Stress Test Socioeconômico',
+          subtitle: 'Crise local com corte de jornadas e perda abrupta de 40% da renda',
+          narrative: 'Recessão econômica regional atinge o bairro: corte repentino de 40% da renda mensal e vencimento das contas básicas essenciais (água, luz e moradia). Déficit de R$ 740,00.',
+          shockCost: 740.00,
+          shockArea: 'Segurança Habitacional & Sobrevivência',
+          options: [
+            {
+              id: 'A',
+              title: 'Agiotagem informal com coação extrajudicial',
+              action: 'Pegar R$ 740 emprestado com agiota local sob juros de 30% a.m. e penhora de documentos.',
+              badge: 'Violência Institucional (30% a.m.)',
+              badgeColor: 'rose',
+              impact: { liquidity: 0, debt: 740, interest: 30.0, dignity: -35, socialCapital: -20 },
+              tooltipCategory: 'Custos de Transação',
+              tooltipTitle: 'Tooltip Institucional: A Falha do Estado e a Lei do Mais Forte',
+              tooltipContent: 'A agiotagem prospera onde o Estado não provê crédito justo nem segurança pública. Os contratos são executados via coerção física e chantagem, destruindo a segurança individual e a cidadania.',
+              keypoints: [
+                'Contratos informais executados por violência privada à margem da lei.',
+                'Colapso total da dignidade e segurança física da família.',
+                'Aprisionamento perpétuo e chantagem patrimonial.'
+              ]
+            },
+            {
+              id: 'B',
+              title: 'Acesso a programas de proteção social e advocacia comunitária',
+              action: 'Acionar defensoria pública, CadÚnico/CRAS para tarifa social e auxílio emergencial.',
+              badge: 'Garantias Institucionais Públicas',
+              badgeColor: 'emerald',
+              impact: { liquidity: -200, debt: 0, interest: 0, dignity: +15, socialCapital: +30 },
+              tooltipCategory: 'Política Pública',
+              tooltipTitle: 'Tooltip de Política Pública: O Estado Social como Garantidor',
+              tooltipContent: 'Em crises, o sistema financeiro corporativo recebe liquidez do Banco Central (Lender of Last Resort). Famílias vulneráveis dependem de garantias institucionais públicas, seguridade social universal e advocacia popular.',
+              keypoints: [
+                'Direitos constitucionais e cidadania: proteção social como piso inegociável.',
+                'Redução estrutural de despesas via tarifas sociais de água e eletricidade.',
+                'O Estado atuando como colchão amortecedor contra choques de mercado.'
+              ]
+            },
+            {
+              id: 'C',
+              title: 'Inadimplência forçada de contas públicas (água/luz)',
+              action: 'Deixar de pagar faturas de energia e água para priorizar alimentação imediata.',
+              badge: 'Insegurança Sanitária e Habitacional',
+              badgeColor: 'amber',
+              impact: { liquidity: 0, debt: 520, interest: 5.0, dignity: -15, socialCapital: -10 },
+              tooltipCategory: 'Política Pública',
+              tooltipTitle: 'Tooltip de Direitos Fundamentais: Escolha de Sofia Orçamentária',
+              tooltipContent: 'A inadimplência forçada resulta da contradição entre preços de monopólios de utilidades públicas e a renda informal em colapso. O corte de água e luz viola a dignidade humana e marginaliza o cidadão nos birôs de crédito.',
+              keypoints: [
+                'Serviços públicos essenciais tratados com regras rígidas de mercado.',
+                'Restrição de crédito formal empurra o trabalhador ainda mais para a informalidade.',
+                'Necessidade de marcos regulatórios que proíbam cortes essenciais na vulnerabilidade.'
+              ]
+            }
+          ]
+        }
+      ],
+
+      // Institutional Proposals for Synthesis Lab
+      proposals: [
+        {
+          id: 'moedas-sociais',
+          title: 'Moedas Sociais Digitais & Bancos Comunitários de Desenvolvimento',
+          category: 'Soberania Monetária Local',
+          icon: 'coins',
+          short: 'Plataformas abertas e descentralizadas que estimulam o consumo local sem drenagem de liquidez bancária.',
+          mechanism: 'Emissão de moeda social com paridade ao Real (ex: Banco Palmas / Moeda Mumbuca), gerenciada por aplicativo público e sem cobrança de taxas de maquininha aos microcomerciantes locais. A moeda não pode ser transferida para especulação financeira fora do território.',
+          transactionCosts: 'Elimina intermediários financeiros e taxas de cartão de crédito (economia de 3% a 5% por venda).',
+          pathBreak: 'Evita a drenagem de liquidez da periferia para os grandes conglomerados financeiros.',
+          stats: { retention: 85, interestCut: 90, multiplier: 5.2 }
+        },
+        {
+          id: 'seguros-parametricos',
+          title: 'Seguros Paramétricos Sociais',
+          category: 'Seguridade & Choques Exógenos',
+          icon: 'shield-alert',
+          short: 'Mecanismos de microcobertura pública contra choques climáticos e quebra de instrumentos de trabalho.',
+          mechanism: 'Apólices públicas subsidiadas onde o pagamento do sinistro ocorre automaticamente quando um parâmetro objetivo é atingido (milímetros de chuva, laudo de oficina credenciada) sem burocracia judicial.',
+          transactionCosts: 'Custos de liquidação de sinistros quase nulos via gatilhos automáticos.',
+          pathBreak: 'Impede que um único acidente empurre o trabalhador para a insolvência e agiotagem.',
+          stats: { retention: 70, interestCut: 75, multiplier: 3.8 }
+        },
+        {
+          id: 'cooperativismo-plataforma',
+          title: 'Cooperativismo de Plataforma',
+          category: 'Tecnologia & Trabalho Decente',
+          icon: 'share-2',
+          short: 'Softwares de entrega e serviços geridos pelos próprios trabalhadores, eliminando o extrativismo corporativo.',
+          mechanism: 'Código aberto, governança democrática (um trabalhador = um voto) e taxa de intermediação de apenas 3% a 5% (estritamente para custear servidores e suporte), substituindo as taxas de 25% a 30% cobradas por multinacionais de entrega.',
+          transactionCosts: 'Transparência algorítmica total nos critérios de despacho de corridas e divisão de receitas.',
+          pathBreak: 'Fim dos bloqueios arbitrários e da precificação algorítmica abusiva.',
+          stats: { retention: 92, interestCut: 85, multiplier: 6.0 }
+        },
+        {
+          id: 'educacao-emancipatoria',
+          title: 'Educação Financeira Emancipatória',
+          category: 'Cidadania & Defesa Coletiva',
+          icon: 'graduation-cap',
+          short: 'Superação do modelo culpabilizador individual, promovendo a capacitação em direitos, cooperativismo e defesa coletiva.',
+          mechanism: 'Capacitação comunitária em direito do consumidor, proteção contra juros abusivos, organização de compras coletivas, auditoria cidadã de tarifas e letramento algorítmico popular. Foco na organização coletiva e não na moralização da pobreza.',
+          transactionCosts: 'Poder de barganha coletivo contra tarifas abusivas e contratos leoninos.',
+          pathBreak: 'Desmistificação da culpa individual: compreensão de que os juros são escolhas institucionais.',
+          stats: { retention: 80, interestCut: 60, multiplier: 4.5 }
+        }
+      ],
+
+      init() {
+        this.render();
+      },
+
+      toggleMute() {
+        this.sound.isMuted = !this.sound.isMuted;
+        const btn = document.getElementById('btn-sound-toggle');
+        if (btn) {
+          btn.innerHTML = this.sound.isMuted 
+            ? '<i data-lucide="volume-x" class="w-4 h-4 text-slate-500"></i>' 
+            : '<i data-lucide="volume-2" class="w-4 h-4 text-emerald-400"></i>';
+          lucide.createIcons();
+        }
+        if (!this.sound.isMuted) this.sound.playClick();
+      },
+
+      resetGame() {
+        this.sound.playClick();
+        this.currentStep = 'persona';
+        this.currentRoundIndex = 0;
+        this.selectedPersona = null;
+        this.decisionHistory = [];
+        this.previousState = null;
+        this.render();
+      },
+
+      selectPersona(personaId) {
+        this.sound.playClick();
+        const p = this.personas.find(item => item.id === personaId);
+        this.selectedPersona = p;
+        this.gameState = {
+          liquidity: p.budget.initialSavings,
+          accumulatedDebt: p.budget.initialDebt,
+          effectiveInterestRate: 0.0,
+          dignityIndex: p.budget.initialDignity,
+          socialCapitalIndex: p.budget.initialSocialCapital,
+          pathDependenceRisk: 'Baixo'
+        };
+        this.previousState = null;
+        this.currentRoundIndex = 0;
+        this.currentStep = 'playing';
+        this.render();
+      },
+
+      calculatePathRisk(debt, interest, dignity) {
+        if (debt > 1000 || interest >= 25 || dignity < 30) return 'Armadilha Estrutural';
+        if (debt > 500 || interest >= 14 || dignity < 50) return 'Crítico';
+        if (debt > 150 || interest > 0) return 'Moderado';
+        return 'Baixo';
+      },
+
+      confirmDecision(optionId, rationale) {
+        const round = this.scenarios[this.currentRoundIndex];
+        const option = round.options.find(o => o.id === optionId);
+        if (!option) return;
+
+        this.sound.playClick();
+        this.previousState = { ...this.gameState };
+
+        const newLiquidity = this.gameState.liquidity + option.impact.liquidity;
+        const newDebt = this.gameState.accumulatedDebt + option.impact.debt;
+        const newInterest = option.impact.interest > 0 ? option.impact.interest : this.gameState.effectiveInterestRate;
+        const newDignity = Math.max(0, Math.min(100, this.gameState.dignityIndex + option.impact.dignity));
+        const newSocialCapital = Math.max(0, Math.min(100, this.gameState.socialCapitalIndex + option.impact.socialCapital));
+        const newPathRisk = this.calculatePathRisk(newDebt, newInterest, newDignity);
+
+        const nextState = {
+          liquidity: newLiquidity,
+          accumulatedDebt: newDebt,
+          effectiveInterestRate: newInterest,
+          dignityIndex: newDignity,
+          socialCapitalIndex: newSocialCapital,
+          pathDependenceRisk: newPathRisk
+        };
+
+        this.gameState = nextState;
+
+        this.decisionHistory.push({
+          roundNumber: round.roundNumber,
+          scenarioTitle: round.title,
+          chosenOptionId: option.id,
+          chosenOptionTitle: option.title,
+          studentRationale: rationale || '',
+          stateBefore: { ...this.previousState },
+          stateAfter: { ...nextState },
+          tooltipSummary: option.tooltipContent
+        });
+
+        if (this.currentRoundIndex + 1 < this.scenarios.length) {
+          this.currentRoundIndex++;
+          this.render();
+        } else {
+          this.sound.playSuccess();
+          this.currentStep = 'lab';
+          this.render();
+        }
+      },
+
+      finishLab(selectedProps, answer) {
+        this.sound.playSuccess();
+        this.selectedProposals = selectedProps;
+        this.synthesisAnswer = answer;
+        this.currentStep = 'finished';
+        this.render();
+
+        try {
+          confetti({
+            particleCount: 80,
+            spread: 70,
+            origin: { y: 0.6 }
+          });
+        } catch(e) {}
+      },
+
+      openTooltip(roundIdx, optId) {
+        this.sound.playClick();
+        const round = this.scenarios[roundIdx];
+        const opt = round.options.find(o => o.id === optId);
+        if (!opt) return;
+
+        const body = document.getElementById('tooltip-modal-body');
+        body.innerHTML = `
+          <div class="flex items-center gap-3 mb-4">
+            <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-emerald-400">
+              <i data-lucide="scale" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">
+                ${opt.tooltipCategory} • Guia Crítico na Interface
+              </span>
+              <h3 class="text-lg sm:text-xl font-bold text-white">${opt.tooltipTitle}</h3>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 mb-4 text-xs">
+            <span class="text-[10px] text-slate-400 uppercase font-semibold block mb-0.5">Opção Analisada:</span>
+            <p class="font-semibold text-slate-200">[${opt.id}] ${opt.title}</p>
+          </div>
+
+          <div class="space-y-4">
+            <div class="p-4 rounded-xl bg-slate-900/90 border border-emerald-900/40 text-xs sm:text-sm text-slate-300 leading-relaxed">
+              <p>${opt.tooltipContent}</p>
+            </div>
+
+            <div>
+              <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                <i data-lucide="book-open" class="w-3.5 h-3.5 text-emerald-400"></i>
+                Fundamentos da Economia Institucional
+              </h4>
+              <div class="space-y-2">
+                ${opt.keypoints.map(pt => `
+                  <div class="flex items-start gap-2 text-xs text-slate-300">
+                    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5"></i>
+                    <span>${pt}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('modal-tooltip').classList.remove('hidden');
+        lucide.createIcons();
+      },
+
+      closeTooltipModal() {
+        this.sound.playClick();
+        document.getElementById('modal-tooltip').classList.add('hidden');
+      },
+
+      openMacroModal() {
+        this.sound.playClick();
+        this.renderMacroContent();
+        document.getElementById('modal-macro').classList.remove('hidden');
+        lucide.createIcons();
+      },
+
+      closeMacroModal() {
+        this.sound.playClick();
+        document.getElementById('modal-macro').classList.add('hidden');
+      },
+
+      setMacroTab(tab) {
+        this.macroTab = tab;
+        ['comparison', 'spreads', 'lender'].forEach(t => {
+          const btn = document.getElementById(`tab-macro-${t === 'comparison' ? 'comp' : t}`);
+          if (btn) {
+            if (t === tab) {
+              btn.className = 'px-4 py-2 border-b-2 border-emerald-500 text-emerald-400 bg-emerald-950/30 rounded-t-lg';
+            } else {
+              btn.className = 'px-4 py-2 border-b-2 border-transparent text-slate-400 hover:text-white';
+            }
+          }
+        });
+        this.renderMacroContent();
+      },
+
+      renderMacroContent() {
+        const container = document.getElementById('macro-modal-content');
+        if (this.macroTab === 'comparison') {
+          container.innerHTML = `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <!-- Corporate -->
+              <div class="p-5 rounded-2xl bg-slate-900/90 border border-indigo-900/50 space-y-4">
+                <div class="flex items-center gap-3 border-b border-slate-800 pb-3">
+                  <div class="p-2 rounded-lg bg-indigo-950 text-indigo-400 border border-indigo-800">
+                    <i data-lucide="building-2" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h3 class="text-base font-bold text-white">Mundo Corporativo & Big Techs</h3>
+                    <p class="text-xs text-indigo-400">Value at Risk (VaR) & Blindagem Patrimonial</p>
+                  </div>
+                </div>
+                <div class="space-y-3 text-xs">
+                  <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
+                    <div class="flex justify-between items-center mb-1">
+                      <span class="font-bold text-slate-200">🏛️ Value at Risk (VaR 99%)</span>
+                      <span class="text-[10px] font-mono text-indigo-400 bg-indigo-950 px-2 py-0.5 rounded border border-indigo-800">VaR: R$ 50M+</span>
+                    </div>
+                    <p class="text-slate-400">Swaps cambiais, hedges de commodities e derivativos em bolsa para neutralizar oscilações de custos.</p>
+                  </div>
+                  <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
+                    <div class="flex justify-between items-center mb-1">
+                      <span class="font-bold text-slate-200">🏦 Socorro de Liquidez Estatal</span>
+                      <span class="text-[10px] font-mono text-indigo-400 bg-indigo-950 px-2 py-0.5 rounded border border-indigo-800">Redesconto Ilimitado</span>
+                    </div>
+                    <p class="text-slate-400">Linhas de emergência do Banco Central (Lender of Last Resort) para evitar falências bancárias.</p>
+                  </div>
+                  <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
+                    <div class="flex justify-between items-center mb-1">
+                      <span class="font-bold text-slate-200">📊 Spreads Mínimos</span>
+                      <span class="text-[10px] font-mono text-indigo-400 bg-indigo-950 px-2 py-0.5 rounded border border-indigo-800">Spread: ~1,5% a.a.</span>
+                    </div>
+                    <p class="text-slate-400">Garantias reais e debêntures incentivadas com juros subsidiados por fundos de desenvolvimento.</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Popular -->
+              <div class="p-5 rounded-2xl bg-slate-900/90 border border-rose-900/50 space-y-4">
+                <div class="flex items-center gap-3 border-b border-slate-800 pb-3">
+                  <div class="p-2 rounded-lg bg-rose-950 text-rose-400 border border-rose-800">
+                    <i data-lucide="home" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h3 class="text-base font-bold text-white">Economia Popular & Periferias</h3>
+                    <p class="text-xs text-rose-400">Orçamento de Subsistência & Alta Vulnerabilidade</p>
+                  </div>
+                </div>
+                <div class="space-y-3 text-xs">
+                  <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
+                    <div class="flex justify-between items-center mb-1">
+                      <span class="font-bold text-slate-200">🥘 Orçamento Inelástico</span>
+                      <span class="text-[10px] font-mono text-rose-400 bg-rose-950 px-2 py-0.5 rounded border border-rose-800">Margem: R$ 0,00</span>
+                    </div>
+                    <p class="text-slate-400">A gestão de risco consiste em cortar calorias, desligar a geladeira à noite ou suspender remédios contínuos.</p>
+                  </div>
+                  <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
+                    <div class="flex justify-between items-center mb-1">
+                      <span class="font-bold text-slate-200">⛓️ Rotativo ou Agiotagem</span>
+                      <span class="text-[10px] font-mono text-rose-400 bg-rose-950 px-2 py-0.5 rounded border border-rose-800">Juros: 14% a 30% a.m.</span>
+                    </div>
+                    <p class="text-slate-400">A falta de liquidez é punida com taxas usurárias e ameaça de perda do instrumento de trabalho.</p>
+                  </div>
+                  <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
+                    <div class="flex justify-between items-center mb-1">
+                      <span class="font-bold text-slate-200">💸 Custos de Transação Máximos</span>
+                      <span class="text-[10px] font-mono text-rose-400 bg-rose-950 px-2 py-0.5 rounded border border-rose-800">Spread: 300% a 1.000% a.a.</span>
+                    </div>
+                    <p class="text-slate-400">Assimetria regulatória: os mais vulneráveis financiam a margem líquida dos conglomerados financeiros.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        } else if (this.macroTab === 'spreads') {
+          container.innerHTML = `
+            <div class="p-5 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-4">
+              <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                <i data-lucide="trending-up" class="w-4 h-4 text-emerald-400"></i>
+                Comparativo de Taxa de Juros Mensal Efetiva (% ao mês)
+              </h3>
+              <p class="text-xs text-slate-400">
+                Evidência empírica dos custos de transação: enquanto o grande capital acessa linhas a 1% a.m., o trabalhador informal paga de 14% a 30% a.m.
+              </p>
+              <div class="h-64 w-full relative">
+                <canvas id="macro-spread-chart"></canvas>
+              </div>
+            </div>
+          `;
+          setTimeout(() => {
+            const ctx = document.getElementById('macro-spread-chart');
+            if (ctx) {
+              new Chart(ctx, {
+                type: 'bar',
+                data: {
+                  labels: ['Crédito Corporativo AAA', 'Imobiliário (Garantia)', 'Consignado', 'Cheque Especial', 'FinTech Digital', 'Agiotagem Informal'],
+                  datasets: [{
+                    label: 'Taxa Mensal (% a.m.)',
+                    data: [1.1, 1.8, 2.2, 14.0, 25.0, 30.0],
+                    backgroundColor: ['#10b981', '#10b981', '#6366f1', '#f59e0b', '#f43f5e', '#dc2626'],
+                    borderRadius: 6
+                  }]
+                },
+                options: {
+                  responsive: true,
+                  maintainAspectRatio: false,
+                  scales: {
+                    y: {
+                      ticks: { color: '#94a3b8', callback: v => v + '%' },
+                      grid: { color: '#1e293b' }
+                    },
+                    x: {
+                      ticks: { color: '#cbd5e1', font: { size: 10 } },
+                      grid: { display: false }
+                    }
+                  },
+                  plugins: {
+                    legend: { display: false }
+                  }
+                }
+              });
+            }
+          }, 50);
+        } else if (this.macroTab === 'lender') {
+          container.innerHTML = `
+            <div class="p-5 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-4 text-xs sm:text-sm">
+              <h3 class="text-base font-bold text-white flex items-center gap-2">
+                <i data-lucide="scale" class="w-5 h-5 text-indigo-400"></i>
+                Lender of Last Resort (Emprestador de Última Instância)
+              </h3>
+              <p class="text-slate-300 leading-relaxed">
+                Na teoria econômica institucional, o Banco Central opera como <strong>Lender of Last Resort</strong> para garantir que bancos nunca entrem em insolvência durante corridas aos caixas, socializando as perdas sistêmicas.
+              </p>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                <div class="p-4 rounded-xl bg-slate-950 border border-indigo-900/60 space-y-2">
+                  <span class="text-xs font-bold text-indigo-400 block">🏛️ Proteção ao Capital Bancário</span>
+                  <p class="text-slate-300 text-xs">
+                    Injeções de liquidez imediatas, compra de carteiras podres pelo Estado e seguro-depósito garantido.
+                  </p>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-950 border border-rose-900/60 space-y-2">
+                  <span class="text-xs font-bold text-rose-400 block">🏠 Desamparo na Vulnerabilidade Social</span>
+                  <p class="text-slate-300 text-xs">
+                    Sem garantias públicas universais, a família pobre absorve a crise via corte alimentar ou coação por agiotas.
+                  </p>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+        lucide.createIcons();
+      },
+
+      openReportModal() {
+        this.sound.playClick();
+        this.renderReportContent();
+        document.getElementById('modal-report').classList.remove('hidden');
+        lucide.createIcons();
+      },
+
+      closeReportModal() {
+        this.sound.playClick();
+        document.getElementById('modal-report').classList.add('hidden');
+      },
+
+      renderReportContent() {
+        const p = this.selectedPersona || this.personas[0];
+        const body = document.getElementById('report-modal-body');
+        body.innerHTML = `
+          <!-- Student Identifiers -->
+          <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800 space-y-3">
+            <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+              <i data-lucide="user" class="w-4 h-4 text-emerald-400"></i>
+              Identificação do Estudante / Grupo Acadêmico
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="text-[11px] text-slate-400 block mb-1">Nome Completo / Grupo</label>
+                <input
+                  type="text"
+                  id="inp-student-name"
+                  value="${this.studentName}"
+                  onchange="app.studentName = this.value"
+                  placeholder="Ex: Maria Silva / Grupo 3"
+                  class="w-full rounded-lg bg-slate-950 border border-slate-800 p-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-emerald-500"
+                />
+              </div>
+              <div>
+                <label class="text-[11px] text-slate-400 block mb-1">Instituição de Ensino</label>
+                <input
+                  type="text"
+                  id="inp-institution-name"
+                  value="${this.institutionName}"
+                  onchange="app.institutionName = this.value"
+                  class="w-full rounded-lg bg-slate-950 border border-slate-800 p-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-emerald-500"
+                />
+              </div>
+              <div>
+                <label class="text-[11px] text-slate-400 block mb-1">Disciplina / Turma</label>
+                <input
+                  type="text"
+                  id="inp-discipline-name"
+                  value="${this.disciplineName}"
+                  onchange="app.disciplineName = this.value"
+                  class="w-full rounded-lg bg-slate-950 border border-slate-800 p-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-emerald-500"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Final Indicators -->
+          <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800 space-y-3">
+            <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+              <i data-lucide="award" class="w-4 h-4 text-amber-400"></i>
+              Desempenho dos Indicadores (Persona: ${p.name})
+            </h3>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+              <div class="p-3 rounded-lg bg-slate-950 border border-slate-800">
+                <span class="text-[10px] text-slate-400 uppercase block">Dignidade</span>
+                <strong class="text-emerald-400 font-mono text-base">${this.gameState.dignityIndex}%</strong>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-950 border border-slate-800">
+                <span class="text-[10px] text-slate-400 uppercase block">Saldo Liquidez</span>
+                <strong class="text-emerald-400 font-mono text-base">R$ ${this.gameState.liquidity.toFixed(2)}</strong>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-950 border border-slate-800">
+                <span class="text-[10px] text-slate-400 uppercase block">Dívida Acumulada</span>
+                <strong class="text-rose-400 font-mono text-base">R$ ${this.gameState.accumulatedDebt.toFixed(2)}</strong>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-950 border border-slate-800">
+                <span class="text-[10px] text-slate-400 uppercase block">Capital Social</span>
+                <strong class="text-indigo-400 font-mono text-base">${this.gameState.socialCapitalIndex}%</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Decision Tree Breakdown -->
+          <div class="space-y-3">
+            <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+              <i data-lucide="scale" class="w-4 h-4 text-indigo-400"></i>
+              Árvore de Decisões e Justificativas Teóricas do Aluno
+            </h3>
+            ${this.decisionHistory.map(item => `
+              <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+                <div class="flex justify-between items-center">
+                  <span class="font-bold text-emerald-400">Rodada ${item.roundNumber}: ${item.scenarioTitle}</span>
+                  <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800 font-bold">
+                    Opção [${item.chosenOptionId}]
+                  </span>
+                </div>
+                <p class="text-xs text-white font-medium">${item.chosenOptionTitle}</p>
+                <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 text-[11px] text-slate-300">
+                  <span class="font-bold text-slate-400 block mb-0.5">Justificativa Teórica Registrada:</span>
+                  <p class="italic">${item.studentRationale || '(Nenhuma justificativa textual inserida pelo discente)'}</p>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Synthesis Answer -->
+          <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2">
+            <h3 class="text-xs font-bold text-amber-400 uppercase tracking-wider">
+              Síntese do Laboratório: "Como redesenhar a tecnologia financeira a favor da cidadania popular?"
+            </h3>
+            <p class="text-xs text-slate-300 leading-relaxed italic">
+              "${this.synthesisAnswer || 'Inovações propostas através de moedas sociais comunitárias, seguros paramétricos e cooperativismo de plataforma.'}"
+            </p>
+          </div>
+        `;
+        lucide.createIcons();
+      },
+
+      downloadPdf() {
+        this.sound.playSuccess();
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({
+          orientation: 'portrait',
+          unit: 'mm',
+          format: 'a4'
+        });
+
+        const p = this.selectedPersona || this.personas[0];
+        const sName = this.studentName || document.getElementById('inp-student-name')?.value || 'Discente de Economia';
+        const sInst = this.institutionName || document.getElementById('inp-institution-name')?.value || 'Ensino Superior';
+        const sDisc = this.disciplineName || document.getElementById('inp-discipline-name')?.value || 'Economia Institucional';
+
+        const margin = 18;
+        const pageWidth = 210;
+        const contentWidth = pageWidth - (margin * 2);
+        let y = 18;
+
+        // Header Box
+        doc.setFillColor(15, 23, 42);
+        doc.rect(margin, y, contentWidth, 24, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(13);
+        doc.text('ECONOMIA VIVA & CIDADANIA FINANCEIRA', margin + 6, y + 9);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8.5);
+        doc.text('Relatorio Pedagogico de Avaliacao Discente — Fundamentacao na Economia Institucional', margin + 6, y + 16);
+
+        y += 30;
+
+        // Identifiers
+        doc.setTextColor(15, 23, 42);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9.5);
+        doc.text('DADOS DA SUBMISSAO ACADEMICA', margin, y);
+        y += 4;
+
+        doc.setDrawColor(226, 232, 240);
+        doc.setFillColor(248, 250, 252);
+        doc.rect(margin, y, contentWidth, 22, 'FD');
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(8);
+        doc.text('Estudante / Grupo:', margin + 4, y + 6);
+        doc.setFont('helvetica', 'normal');
+        doc.text(sName, margin + 35, y + 6);
+
+        doc.setFont('helvetica', 'bold');
+        doc.text('Instituicao / Curso:', margin + 4, y + 12);
+        doc.setFont('helvetica', 'normal');
+        doc.text(sInst, margin + 35, y + 12);
+
+        doc.setFont('helvetica', 'bold');
+        doc.text('Disciplina:', margin + 4, y + 18);
+        doc.setFont('helvetica', 'normal');
+        doc.text(sDisc, margin + 35, y + 18);
+
+        doc.setFont('helvetica', 'bold');
+        doc.text('Persona Simulada:', margin + 110, y + 6);
+        doc.setFont('helvetica', 'normal');
+        doc.text(p.name, margin + 140, y + 6);
+
+        doc.setFont('helvetica', 'bold');
+        doc.text('Data / Hora:', margin + 110, y + 12);
+        doc.setFont('helvetica', 'normal');
+        doc.text(new Date().toLocaleString('pt-BR'), margin + 140, y + 12);
+
+        y += 28;
+
+        // Indicators Box
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9.5);
+        doc.text('RESULTADO DOS INDICADORES DE GESTAO DE RISCO POPULAR', margin, y);
+        y += 4;
+
+        const boxW = contentWidth / 4 - 2;
+        const metrics = [
+          { l: 'Indice de Dignidade', v: `${this.gameState.dignityIndex}%` },
+          { l: 'Saldo Liquidez', v: `R$ ${this.gameState.liquidity.toFixed(2)}` },
+          { l: 'Divida Acumulada', v: `R$ ${this.gameState.accumulatedDebt.toFixed(2)}` },
+          { l: 'Capital Social', v: `${this.gameState.socialCapitalIndex}%` }
+        ];
+
+        metrics.forEach((m, idx) => {
+          const bx = margin + idx * (boxW + 2.6);
+          doc.setFillColor(241, 245, 249);
+          doc.rect(bx, y, boxW, 15, 'F');
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(7);
+          doc.setTextColor(100, 116, 139);
+          doc.text(m.l, bx + 3, y + 5);
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(9.5);
+          doc.setTextColor(15, 23, 42);
+          doc.text(m.v, bx + 3, y + 11);
+        });
+
+        y += 22;
+
+        // Decision Tree
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9.5);
+        doc.setTextColor(15, 23, 42);
+        doc.text('ARVORE DE DECISOES E JUSTIFICATIVAS DO DISCENTE', margin, y);
+        y += 4;
+
+        this.decisionHistory.forEach(item => {
+          if (y > 235) {
+            doc.addPage();
+            y = 20;
+          }
+          doc.setFillColor(248, 250, 252);
+          doc.setDrawColor(203, 213, 225);
+          doc.rect(margin, y, contentWidth, 30, 'FD');
+
+          doc.setFillColor(16, 185, 129);
+          doc.rect(margin, y, 3, 30, 'F');
+
+          doc.setTextColor(15, 23, 42);
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(8);
+          doc.text(`Rodada ${item.roundNumber}: ${item.scenarioTitle}`, margin + 6, y + 5);
+
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(7.5);
+          doc.text(`Opcao Selecionada: [${item.chosenOptionId}] ${item.chosenOptionTitle}`, margin + 6, y + 10);
+
+          doc.setFont('helvetica', 'bold');
+          doc.setTextColor(71, 85, 105);
+          doc.text('Justificativa Teórica:', margin + 6, y + 16);
+
+          doc.setFont('helvetica', 'normal');
+          doc.setTextColor(15, 23, 42);
+          const split = doc.splitTextToSize(item.studentRationale || '(Sem justificativa textual preenchida)', contentWidth - 12);
+          doc.text(split, margin + 6, y + 21);
+
+          y += 34;
+        });
+
+        // Synthesis Lab
+        if (y > 230) {
+          doc.addPage();
+          y = 20;
+        }
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9.5);
+        doc.setTextColor(15, 23, 42);
+        doc.text('LABORATORIO DE FORMULACAO INSTITUCIONAL: SINTESE CRITICA', margin, y);
+        y += 4;
+
+        doc.setFillColor(241, 245, 249);
+        doc.rect(margin, y, contentWidth, 32, 'F');
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(8);
+        doc.text('Questao: "Como redesenhar a tecnologia financeira a favor da cidadania popular?"', margin + 4, y + 6);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(7.5);
+        doc.setTextColor(51, 65, 85);
+        const synthSplit = doc.splitTextToSize(this.synthesisAnswer || 'Inovacoes com enfase em moedas sociais e cooperativas autogeridas de dados.', contentWidth - 8);
+        doc.text(synthSplit, margin + 4, y + 12);
+
+        y += 36;
+
+        // Teacher Sign-off
+        if (y > 245) {
+          doc.addPage();
+          y = 20;
+        }
+
+        doc.setDrawColor(203, 213, 225);
+        doc.rect(margin, y, contentWidth, 20, 'D');
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(8);
+        doc.setTextColor(15, 23, 42);
+        doc.text('PARECER DO DOCENTE / AVALIACAO:', margin + 4, y + 6);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(7.5);
+        doc.text('Criterios: Teoria Institucional [   ]  |  Custos de Transacao [   ]  |  Nota: _____ / 10,0', margin + 4, y + 12);
+        doc.text('Assinatura do Professor(a): __________________________________ Data: ____/____/2026', margin + 4, y + 17);
+
+        // Page numbering
+        const total = doc.getNumberOfPages();
+        for (let i = 1; i <= total; i++) {
+          doc.setPage(i);
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(7);
+          doc.setTextColor(100, 116, 139);
+          doc.text(`Economia Viva & Cidadania Financeira — Pagina ${i} de ${total} — PRD v1.0`, pageWidth / 2, 290, { align: 'center' });
+        }
+
+        doc.save(`Relatorio_Economia_Viva_${sName.replace(/\s+/g, '_')}.pdf`);
+      },
+
+      // Render the Application Layout
+      render() {
+        this.renderHeader();
+        this.renderMetrics();
+        this.renderView();
+        lucide.createIcons();
+      },
+
+      renderHeader() {
+        const pill = document.getElementById('header-status-pill');
+        const reportBtn = document.getElementById('btn-header-report');
+        const resetBtn = document.getElementById('btn-header-reset');
+
+        if (this.selectedPersona) {
+          pill.innerHTML = `
+            <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900 border border-slate-800 text-xs text-slate-300 shadow-inner">
+              <span class="text-base">${this.selectedPersona.avatar}</span>
+              <span class="font-semibold text-slate-200">${this.selectedPersona.name}</span>
+              <span class="text-slate-500">•</span>
+              <span class="text-emerald-400 font-mono">R$ ${this.selectedPersona.budget.monthlyIncome.toFixed(2)}/mês</span>
+            </div>
+            ${this.currentStep === 'playing' ? `
+              <div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-950/70 border border-indigo-800/60 text-xs text-indigo-300">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-indigo-400"></i>
+                <span>Rodada <strong>${this.currentRoundIndex + 1}</strong> de ${this.scenarios.length}</span>
+              </div>
+            ` : ''}
+          `;
+          pill.classList.remove('hidden');
+          reportBtn.classList.remove('hidden');
+          reportBtn.classList.add('flex');
+          resetBtn.classList.remove('hidden');
+        } else {
+          pill.classList.add('hidden');
+          reportBtn.classList.add('hidden');
+          reportBtn.classList.remove('flex');
+          resetBtn.classList.add('hidden');
+        }
+      },
+
+      renderMetrics() {
+        const container = document.getElementById('metrics-bar-container');
+        if (this.currentStep === 'persona') {
+          container.classList.add('hidden');
+          return;
+        }
+        container.classList.remove('hidden');
+
+        const s = this.gameState;
+        const p = this.previousState;
+
+        const delta = (curr, prev, goodIfHigher, prefix='', suffix='') => {
+          if (!prev) return '';
+          const diff = curr - prev;
+          if (Math.abs(diff) < 0.01) return '';
+          const isGood = goodIfHigher ? diff > 0 : diff < 0;
+          return `<span class="text-[10px] font-mono font-bold ml-1.5 ${isGood ? 'text-emerald-400' : 'text-rose-400'}">${diff > 0 ? '+' : ''}${prefix}${diff.toFixed(0)}${suffix}</span>`;
+        };
+
+        const pathBadge = () => {
+          switch (s.pathDependenceRisk) {
+            case 'Baixo': return '<span class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-700 font-semibold text-xs">Baixo Risco</span>';
+            case 'Moderado': return '<span class="px-2 py-0.5 rounded bg-amber-950 text-amber-400 border border-amber-700 font-semibold text-xs">Moderado</span>';
+            case 'Crítico': return '<span class="px-2 py-0.5 rounded bg-rose-950 text-rose-400 border border-rose-700 font-semibold text-xs animate-pulse">Crítico</span>';
+            default: return '<span class="px-2 py-0.5 rounded bg-red-950 text-red-300 border border-red-600 font-extrabold text-xs animate-bounce">Armadilha Estrutural</span>';
+          }
+        };
+
+        container.innerHTML = `
+          <div class="w-full glass-panel rounded-2xl p-4 sm:p-5 border border-slate-800 shadow-xl">
+            <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+              
+              <!-- 1. Dignity -->
+              <div class="p-3 rounded-xl border ${s.dignityIndex >= 70 ? 'bg-emerald-950/30 border-emerald-700/50 text-emerald-400' : s.dignityIndex >= 40 ? 'bg-amber-950/30 border-amber-700/50 text-amber-400' : 'bg-rose-950/30 border-rose-700/50 text-rose-400'}">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-[11px] font-semibold text-slate-300 flex items-center gap-1.5">
+                    <i data-lucide="heart-handshake" class="w-3.5 h-3.5"></i>
+                    Índice de Dignidade
+                  </span>
+                  ${delta(s.dignityIndex, p?.dignityIndex, true, '', '%')}
+                </div>
+                <div class="flex items-baseline justify-between">
+                  <span class="text-xl sm:text-2xl font-extrabold font-mono">${s.dignityIndex}%</span>
+                  <span class="text-[10px] text-slate-400">${s.dignityIndex >= 70 ? 'Preservada' : s.dignityIndex >= 40 ? 'Sob Risco' : 'Vulnerabilidade Extrema'}</span>
+                </div>
+                <div class="w-full bg-slate-900 h-1.5 rounded-full mt-2 overflow-hidden">
+                  <div class="h-full rounded-full transition-all duration-500 ${s.dignityIndex >= 70 ? 'bg-emerald-500' : s.dignityIndex >= 40 ? 'bg-amber-500' : 'bg-rose-500'}" style="width: ${Math.max(5, s.dignityIndex)}%"></div>
+                </div>
+              </div>
+
+              <!-- 2. Liquidity -->
+              <div class="p-3 rounded-xl border border-slate-800 bg-slate-900/60">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-[11px] font-semibold text-slate-300 flex items-center gap-1.5">
+                    <i data-lucide="wallet" class="w-3.5 h-3.5 text-emerald-400"></i>
+                    Saldo de Liquidez
+                  </span>
+                  ${delta(s.liquidity, p?.liquidity, true, 'R$ ')}
+                </div>
+                <div class="flex items-baseline justify-between">
+                  <span class="text-xl sm:text-2xl font-extrabold font-mono ${s.liquidity < 0 ? 'text-rose-400' : 'text-emerald-400'}">
+                    R$ ${s.liquidity.toFixed(2)}
+                  </span>
+                </div>
+                <p class="text-[10px] text-slate-400 mt-1 truncate">
+                  ${s.liquidity > 0 ? 'Reserva imediata de caixa' : 'Déficit no fluxo mensal'}
+                </p>
+              </div>
+
+              <!-- 3. Debt -->
+              <div class="p-3 rounded-xl border border-slate-800 bg-slate-900/60">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-[11px] font-semibold text-slate-300 flex items-center gap-1.5">
+                    <i data-lucide="credit-card" class="w-3.5 h-3.5 text-rose-400"></i>
+                    Endividamento
+                  </span>
+                  ${delta(s.accumulatedDebt, p?.accumulatedDebt, false, 'R$ ')}
+                </div>
+                <div class="flex items-baseline justify-between">
+                  <span class="text-xl sm:text-2xl font-extrabold font-mono ${s.accumulatedDebt > 0 ? 'text-rose-400' : 'text-slate-200'}">
+                    R$ ${s.accumulatedDebt.toFixed(2)}
+                  </span>
+                  ${s.effectiveInterestRate > 0 ? `<span class="text-[10px] text-rose-400 font-mono font-bold">${s.effectiveInterestRate}% a.m.</span>` : ''}
+                </div>
+                <p class="text-[10px] text-slate-400 mt-1 truncate">
+                  ${s.accumulatedDebt > 0 ? 'Custo financeiro ativo' : 'Sem dívidas onerosas'}
+                </p>
+              </div>
+
+              <!-- 4. Social Capital -->
+              <div class="p-3 rounded-xl border border-slate-800 bg-slate-900/60">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-[11px] font-semibold text-slate-300 flex items-center gap-1.5">
+                    <i data-lucide="users" class="w-3.5 h-3.5 text-indigo-400"></i>
+                    Capital Social Vicinal
+                  </span>
+                  ${delta(s.socialCapitalIndex, p?.socialCapitalIndex, true, '', '%')}
+                </div>
+                <div class="flex items-baseline justify-between">
+                  <span class="text-xl sm:text-2xl font-extrabold font-mono text-indigo-300">${s.socialCapitalIndex}%</span>
+                  <span class="text-[10px] text-slate-400">Rede de Apoio</span>
+                </div>
+                <div class="w-full bg-slate-900 h-1.5 rounded-full mt-2 overflow-hidden">
+                  <div class="bg-indigo-500 h-full rounded-full transition-all duration-500" style="width: ${Math.max(5, s.socialCapitalIndex)}%"></div>
+                </div>
+              </div>
+
+              <!-- 5. Path Dependence -->
+              <div class="col-span-2 lg:col-span-1 p-3 rounded-xl border border-slate-800 bg-slate-900/60 flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-[11px] font-semibold text-slate-300 flex items-center gap-1.5">
+                    <i data-lucide="shield-alert" class="w-3.5 h-3.5 text-amber-400"></i>
+                    Path Dependence
+                  </span>
+                </div>
+                <div class="my-auto">
+                  ${pathBadge()}
+                </div>
+                <p class="text-[10px] text-slate-500 truncate">Dependência de trajetória</p>
+              </div>
+
+            </div>
+          </div>
+        `;
+      },
+
+      renderView() {
+        const view = document.getElementById('app-view');
+
+        // STEP 1: PERSONA SELECTOR
+        if (this.currentStep === 'persona') {
+          const selectedP = this.personas.find(p => p.id === this.selectedPersonaId) || this.personas[0];
+
+          view.innerHTML = `
+            <div class="max-w-6xl mx-auto py-4 animate-fade-in space-y-8">
+              
+              <!-- Theoretical Intro Banner -->
+              <div class="glass-panel rounded-2xl p-6 sm:p-8 border-l-4 border-l-emerald-500 relative overflow-hidden">
+                <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 relative z-10">
+                  <div class="space-y-3 max-w-3xl">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-950/60 border border-emerald-800/60 text-emerald-400 text-xs font-semibold">
+                      <i data-lucide="scale" class="w-3.5 h-3.5"></i>
+                      <span>Fundamentação na Economia Institucional e Crítica Tecnológica</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
+                      Gestão de Risco na Vulnerabilidade Social
+                    </h1>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                      Enquanto corporações gerenciam riscos com modelos quantitativos de <strong class="text-emerald-400">Value at Risk (VaR)</strong> e redes de liquidez do Banco Central, famílias de baixa renda e trabalhadores plataformizados arcam com os maiores custos de transação e spreads do mercado.
+                    </p>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full lg:w-auto text-xs">
+                    <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+                      <div class="flex items-center gap-1.5 text-emerald-400 font-bold mb-1">
+                        <i data-lucide="scale" class="w-3.5 h-3.5"></i>
+                        <span>Custos de Transação</span>
+                      </div>
+                      <p class="text-[11px] text-slate-400">Pobres pagam proporcionalmente os maiores spreads bancários.</p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+                      <div class="flex items-center gap-1.5 text-amber-400 font-bold mb-1">
+                        <i data-lucide="trending-down" class="w-3.5 h-3.5"></i>
+                        <span>Path Dependence</span>
+                      </div>
+                      <p class="text-[11px] text-slate-400">Falta de garantias aprisiona famílias em juros compostos.</p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+                      <div class="flex items-center gap-1.5 text-indigo-400 font-bold mb-1">
+                        <i data-lucide="cpu" class="w-3.5 h-3.5"></i>
+                        <span>Assimetria Algorítmica</span>
+                      </div>
+                      <p class="text-[11px] text-slate-400">FinTechs e Big Techs transferem riscos e extraem valor.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Persona Cards -->
+              <div>
+                <div class="text-center mb-6">
+                  <h2 class="text-xl sm:text-2xl font-bold text-white mb-1">Selecione a Persona Didática para Simulação</h2>
+                  <p class="text-xs text-slate-400">Você assumirá a gestão financeira e as escolhas institucionais da família por rodadas.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                  ${this.personas.map(persona => {
+                    const isSelected = persona.id === this.selectedPersonaId;
+                    return `
+                      <div
+                        onclick="app.selectedPersonaId = '${persona.id}'; app.render(); app.sound.playClick();"
+                        class="cursor-pointer rounded-2xl p-6 transition-all duration-300 border relative ${isSelected ? 'glass-panel-glow-emerald border-emerald-500 scale-[1.01]' : 'glass-panel hover:border-slate-700 opacity-80 hover:opacity-100'}"
+                      >
+                        ${isSelected ? `
+                          <div class="absolute top-4 right-4 flex items-center gap-1 text-xs font-bold text-emerald-400 bg-emerald-950/80 px-2.5 py-1 rounded-full border border-emerald-600/60">
+                            <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                            <span>Selecionado</span>
+                          </div>
+                        ` : ''}
+
+                        <div class="flex items-center gap-4 mb-4">
+                          <div class="text-4xl p-3 bg-slate-900 rounded-2xl border border-slate-800">${persona.avatar}</div>
+                          <div>
+                            <h3 class="text-xl font-bold text-white">${persona.name}</h3>
+                            <p class="text-xs text-emerald-400 font-medium">${persona.role}</p>
+                            <p class="text-xs text-slate-400 mt-0.5">Renda: <strong class="text-white font-mono">R$ ${persona.budget.monthlyIncome.toFixed(2)}</strong></p>
+                          </div>
+                        </div>
+
+                        <p class="text-xs sm:text-sm text-slate-300 mb-4 line-clamp-2">${persona.description}</p>
+
+                        <div class="space-y-1.5 p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
+                          <div class="flex justify-between text-xs font-medium">
+                            <span class="text-slate-400">Comprometimento Inelástico:</span>
+                            <span class="text-rose-400 font-bold font-mono">${persona.budget.inelasticPct}% (R$ ${persona.budget.inelasticExpenses.toFixed(2)})</span>
+                          </div>
+                          <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+                            <div class="bg-gradient-to-r from-amber-500 to-rose-500 h-full rounded-full" style="width: ${persona.budget.inelasticPct}%"></div>
+                          </div>
+                          <div class="flex justify-between text-[10px] text-slate-500">
+                            <span>Margem Livre: R$ ${(persona.budget.monthlyIncome - persona.budget.inelasticExpenses).toFixed(2)}</span>
+                            <span>Reserva Inicial: R$ ${persona.budget.initialSavings.toFixed(2)}</span>
+                          </div>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+
+                <!-- Selected Persona Deep Dive Info -->
+                <div class="glass-panel rounded-2xl p-6 border border-slate-800 mb-8 space-y-4">
+                  <div class="flex items-center gap-2 border-b border-slate-800 pb-3">
+                    <i data-lucide="info" class="w-4 h-4 text-emerald-400"></i>
+                    <h3 class="text-sm font-bold text-white">Detalhamento Orçamentário e Diagnóstico: ${selectedP.name}</h3>
+                  </div>
+
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
+                    <div class="space-y-2">
+                      <span class="font-bold text-slate-300 uppercase tracking-wider block">Despesas Inelásticas (Custos de Subsistência)</span>
+                      ${selectedP.budget.items.map(item => `
+                        <div class="flex justify-between items-center p-2 rounded-lg bg-slate-900 border border-slate-800">
+                          <span class="text-slate-300">${item.name}</span>
+                          <span class="font-mono font-bold text-rose-400">R$ ${item.amount.toFixed(2)}</span>
+                        </div>
+                      `).join('')}
+                    </div>
+
+                    <div class="space-y-3">
+                      <span class="font-bold text-slate-300 uppercase tracking-wider block">Diagnóstico sob a Economia Institucional</span>
+                      <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-slate-300 leading-relaxed">
+                        ${selectedP.critique}
+                      </div>
+                      <div class="p-3 rounded-xl bg-slate-950 border border-amber-900/40 text-slate-300">
+                        <strong class="text-amber-400 block mb-1">Volatilidade & Risco:</strong>
+                        ${selectedP.volatility}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Start Simulation CTA -->
+                <div class="flex justify-center">
+                  <button
+                    onclick="app.selectPersona('${this.selectedPersonaId}')"
+                    class="group inline-flex items-center gap-3 px-8 py-4 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-600 to-indigo-600 hover:from-emerald-500 hover:to-indigo-500 text-white font-bold text-base shadow-xl shadow-emerald-950 transition-all transform hover:-translate-y-0.5 active:scale-95"
+                  >
+                    <span>Iniciar Simulação com ${selectedP.name}</span>
+                    <i data-lucide="arrow-right" class="w-5 h-5 group-hover:translate-x-1 transition-transform"></i>
+                  </button>
+                </div>
+
+              </div>
+
+            </div>
+          `;
+        }
+
+        // STEP 2: PLAYING ROUNDS
+        else if (this.currentStep === 'playing') {
+          const round = this.scenarios[this.currentRoundIndex];
+          const p = this.selectedPersona;
+
+          view.innerHTML = `
+            <div class="max-w-5xl mx-auto py-2 animate-fade-in space-y-6">
+              
+              <!-- Shock Banner -->
+              <div class="glass-panel rounded-2xl p-6 border-l-4 border-l-rose-500 relative overflow-hidden">
+                <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                  <div class="space-y-1">
+                    <div class="flex items-center gap-2">
+                      <span class="px-2.5 py-0.5 rounded-full bg-rose-950 text-rose-400 text-[10px] font-bold uppercase tracking-wider border border-rose-800/60 flex items-center gap-1">
+                        <i data-lucide="flame" class="w-3 h-3 text-rose-400"></i>
+                        Choque Exógeno de Mercado
+                      </span>
+                      <span class="text-xs text-slate-400 font-medium">${round.subtitle}</span>
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">${round.title}</h2>
+                    <p class="text-xs sm:text-sm text-slate-300 max-w-3xl leading-relaxed pt-1">${round.narrative}</p>
+                  </div>
+
+                  <div class="p-4 rounded-xl bg-slate-950 border border-rose-900/50 text-right flex-shrink-0 min-w-[200px]">
+                    <span class="text-[10px] uppercase font-bold text-slate-400 block">Déficit Imediato</span>
+                    <span class="text-2xl font-extrabold text-rose-400 font-mono">- R$ ${round.shockCost.toFixed(2)}</span>
+                    <span class="text-[11px] text-slate-400 block mt-0.5">Área: <strong class="text-slate-300">${round.shockArea}</strong></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Options Header -->
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <i data-lucide="zap" class="w-4 h-4 text-amber-400"></i>
+                    Dilemas Decisórios do Aluno
+                  </h3>
+                  <p class="text-xs text-slate-400">
+                    Consulte os <strong class="text-emerald-400">Tooltips Didáticos</strong> para analisar as implicações na Economia Institucional.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Options Form -->
+              <div class="grid grid-cols-1 gap-4" id="round-options-grid">
+                ${round.options.map(opt => `
+                  <div
+                    id="opt-card-${opt.id}"
+                    onclick="app.selectOptionInForm('${opt.id}')"
+                    class="cursor-pointer rounded-2xl p-5 transition-all duration-200 border border-slate-800 glass-panel hover:border-slate-700 relative"
+                  >
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                      
+                      <div class="space-y-2 flex-grow">
+                        <div class="flex flex-wrap items-center gap-2.5">
+                          <span class="h-7 w-7 rounded-lg bg-slate-900 border border-slate-700 flex items-center justify-center font-mono font-bold text-sm text-white">
+                            ${opt.id}
+                          </span>
+                          <h4 class="text-base font-bold text-white">${opt.title}</h4>
+                          <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${
+                            opt.badgeColor === 'rose' ? 'bg-rose-950 text-rose-300 border-rose-800' :
+                            opt.badgeColor === 'amber' ? 'bg-amber-950 text-amber-300 border-amber-800' :
+                            opt.badgeColor === 'purple' ? 'bg-purple-950 text-purple-300 border-purple-800' :
+                            'bg-emerald-950 text-emerald-300 border-emerald-800'
+                          }">
+                            ${opt.badge}
+                          </span>
+                        </div>
+
+                        <p class="text-xs sm:text-sm text-slate-300 pl-0 sm:pl-9">${opt.action}</p>
+
+                        <div class="flex flex-wrap items-center gap-3 pl-0 sm:pl-9 pt-1 text-xs">
+                          ${opt.impact.dignity !== 0 ? `
+                            <span class="inline-flex items-center gap-1 font-mono ${opt.impact.dignity > 0 ? 'text-emerald-400' : 'text-rose-400'}">
+                              <i data-lucide="${opt.impact.dignity > 0 ? 'trending-up' : 'trending-down'}" class="w-3.5 h-3.5"></i>
+                              Dignidade ${opt.impact.dignity > 0 ? '+' : ''}${opt.impact.dignity}%
+                            </span>
+                          ` : ''}
+                          ${opt.impact.debt > 0 ? `
+                            <span class="text-rose-400 font-mono">Dívida +R$ ${opt.impact.debt.toFixed(2)} (${opt.impact.interest}% a.m.)</span>
+                          ` : ''}
+                          ${opt.impact.socialCapital !== 0 ? `
+                            <span class="text-indigo-400 font-mono">Capital Social ${opt.impact.socialCapital > 0 ? '+' : ''}${opt.impact.socialCapital}%</span>
+                          ` : ''}
+                        </div>
+                      </div>
+
+                      <div class="flex sm:flex-col items-center sm:items-end gap-2 w-full sm:w-auto justify-between sm:justify-center flex-shrink-0">
+                        <button
+                          type="button"
+                          onclick="event.stopPropagation(); app.openTooltip(${this.currentRoundIndex}, '${opt.id}')"
+                          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-950/80 hover:bg-indigo-900 border border-indigo-700/80 text-indigo-300 text-xs font-semibold shadow-sm hover:text-white transition-all active:scale-95"
+                        >
+                          <i data-lucide="help-circle" class="w-3.5 h-3.5 text-indigo-400"></i>
+                          <span>Tooltip Didático</span>
+                        </button>
+                        <span id="selected-indicator-${opt.id}" class="hidden items-center gap-1 text-xs font-bold text-emerald-400 bg-emerald-950 px-2 py-1 rounded-md border border-emerald-700">
+                          <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                          Selecionada
+                        </span>
+                      </div>
+
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+
+              <!-- Student Rationale Input -->
+              <div class="glass-panel rounded-2xl p-5 border border-slate-800 space-y-2">
+                <div class="flex items-center gap-2">
+                  <i data-lucide="message-square" class="w-4 h-4 text-emerald-400"></i>
+                  <h4 class="text-sm font-bold text-white">Justificativa Teórica do Aluno (Avaliação Docente)</h4>
+                  <span class="text-[10px] text-slate-400">(Opcional para teste, constará no relatório final)</span>
+                </div>
+                <p class="text-xs text-slate-400">
+                  Explique como a escolha mitiga ou intensifica os <em>Custos de Transação, Path Dependence e Assimetria de Informação</em>.
+                </p>
+                <textarea
+                  id="inp-round-rationale"
+                  rows="3"
+                  placeholder="Ex: Optei pela alternativa C pois mobiliza instituições informais de reciprocidade vicinal, contendo o spread e a armadilha do rotativo bancário..."
+                  class="w-full rounded-xl bg-slate-950 border border-slate-800 p-3 text-xs sm:text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500"
+                ></textarea>
+              </div>
+
+              <!-- Warning -->
+              <div id="round-error-warning" class="hidden p-3 rounded-xl bg-rose-950/80 border border-rose-700 text-rose-300 text-xs flex items-center gap-2">
+                <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-400 flex-shrink-0"></i>
+                <span>Por favor, clique e selecione uma das 3 opções de decisão antes de avançar.</span>
+              </div>
+
+              <!-- Action Confirmation -->
+              <div class="flex justify-end pt-2">
+                <button
+                  type="button"
+                  onclick="app.submitCurrentRoundDecision()"
+                  class="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm shadow-xl shadow-emerald-950 transition-all transform hover:-translate-y-0.5 active:scale-95"
+                >
+                  <span>Confirmar Decisão & Ver Impactos</span>
+                  <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+              </div>
+
+            </div>
+          `;
+        }
+
+        // STEP 3: INSTITUTIONAL LAB (SYNTHESIS)
+        else if (this.currentStep === 'lab') {
+          const p = this.selectedPersona;
+          const activeProps = this.proposals.filter(pr => this.selectedProposals.includes(pr.id));
+          const avgRet = Math.round(activeProps.reduce((a, b) => a + b.stats.retention, 0) / (activeProps.length || 1));
+          const avgCut = Math.round(activeProps.reduce((a, b) => a + b.stats.interestCut, 0) / (activeProps.length || 1));
+          const mult = (activeProps.reduce((a, b) => a + b.stats.multiplier, 0) / (activeProps.length || 1)).toFixed(1);
+          const detail = this.proposals.find(pr => pr.id === this.activeLabDetailId) || this.proposals[0];
+
+          view.innerHTML = `
+            <div class="max-w-6xl mx-auto py-2 animate-fade-in space-y-6">
+              
+              <div class="glass-panel rounded-2xl p-6 sm:p-8 border-l-4 border-l-amber-500 relative overflow-hidden">
+                <div class="space-y-3 relative z-10 max-w-4xl">
+                  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-950/80 border border-amber-800/80 text-amber-400 text-xs font-semibold">
+                    <i data-lucide="lightbulb" class="w-3.5 h-3.5"></i>
+                    <span>Módulo de Síntese Crítica • Laboratório de Formulação Institucional</span>
+                  </div>
+                  <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                    Como redesenhar a tecnologia financeira a favor da cidadania popular?
+                  </h1>
+                  <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    Após gerenciar as crises de <strong>${p.name}</strong>, construa um pacote de inovações institucionais para superar o extrativismo corporativo e garantir soberania financeira comunitária.
+                  </p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Left 7 cols: 4 Proposals -->
+                <div class="lg:col-span-7 space-y-3">
+                  <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+                    <i data-lucide="sliders" class="w-4 h-4 text-emerald-400"></i>
+                    Propostas de Inovação Institucional Geradas no App:
+                  </h3>
+
+                  <div class="space-y-3">
+                    ${this.proposals.map(prop => {
+                      const isChecked = this.selectedProposals.includes(prop.id);
+                      const isDetail = prop.id === this.activeLabDetailId;
+                      return `
+                        <div
+                          onclick="app.activeLabDetailId = '${prop.id}'; app.render(); app.sound.playClick();"
+                          class="cursor-pointer rounded-xl p-4 transition-all duration-200 border ${isDetail ? 'bg-slate-900 border-emerald-500 ring-1 ring-emerald-500/40' : 'bg-slate-950/70 border-slate-800 hover:border-slate-700'}"
+                        >
+                          <div class="flex items-start gap-3.5">
+                            <button
+                              type="button"
+                              onclick="event.stopPropagation(); app.toggleProposal('${prop.id}')"
+                              class="p-1.5 rounded-lg border mt-0.5 transition-colors ${isChecked ? 'bg-emerald-600 border-emerald-500 text-white' : 'bg-slate-900 border-slate-700 text-transparent'}"
+                            >
+                              <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                            </button>
+
+                            <div class="p-2 rounded-lg bg-slate-900 border border-slate-800 flex-shrink-0 text-emerald-400">
+                              <i data-lucide="${prop.icon}" class="w-5 h-5"></i>
+                            </div>
+
+                            <div class="flex-grow space-y-1">
+                              <div class="flex items-center justify-between">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">${prop.category}</span>
+                                ${isChecked ? '<span class="text-[10px] bg-emerald-950 text-emerald-400 font-bold px-2 py-0.5 rounded border border-emerald-800">Ativo no Pacote</span>' : ''}
+                              </div>
+                              <h4 class="text-sm font-bold text-white">${prop.title}</h4>
+                              <p class="text-xs text-slate-300 leading-relaxed">${prop.short}</p>
+                            </div>
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+
+                <!-- Right 5 cols: Projected Simulator -->
+                <div class="lg:col-span-5 space-y-4">
+                  <div class="glass-panel-glow-emerald rounded-2xl p-5 border border-emerald-900/60 space-y-4">
+                    <div class="flex items-center gap-2">
+                      <i data-lucide="sparkles" class="w-4 h-4 text-emerald-400"></i>
+                      <h3 class="text-sm font-bold text-white">Projeção Sistêmica do Pacote</h3>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2.5 text-center">
+                      <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800">
+                        <span class="text-[10px] text-slate-400 uppercase block">Retenção Local</span>
+                        <span class="text-xl font-mono font-extrabold text-emerald-400">+${avgRet}%</span>
+                        <span class="text-[9px] text-slate-500 block">no comércio</span>
+                      </div>
+                      <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800">
+                        <span class="text-[10px] text-slate-400 uppercase block">Queda Spreads</span>
+                        <span class="text-xl font-mono font-extrabold text-indigo-400">-${avgCut}%</span>
+                        <span class="text-[9px] text-slate-500 block">juros abusivos</span>
+                      </div>
+                      <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800">
+                        <span class="text-[10px] text-slate-400 uppercase block">Multiplicador</span>
+                        <span class="text-xl font-mono font-extrabold text-amber-400">${mult}x</span>
+                        <span class="text-[9px] text-slate-500 block">solidariedade</span>
+                      </div>
+                    </div>
+
+                    <p class="text-[11px] text-slate-400 leading-tight">
+                      A implementação dessas instituições quebra o aprisionamento da dívida (path dependence) e preserva a dignidade econômica.
+                    </p>
+                  </div>
+
+                  <!-- Detail Mechanics -->
+                  <div class="glass-panel rounded-2xl p-5 border border-slate-800 space-y-3">
+                    <div class="flex items-center gap-2 text-xs font-bold text-indigo-400 border-b border-slate-800 pb-2">
+                      <i data-lucide="scale" class="w-4 h-4"></i>
+                      <span>Mecanismo: ${detail.title}</span>
+                    </div>
+                    <p class="text-xs text-slate-300 leading-relaxed">${detail.mechanism}</p>
+                    <div class="space-y-1.5 text-[11px] text-slate-300 pt-1">
+                      <div class="p-2 rounded bg-slate-950 border border-slate-800"><strong class="text-emerald-400">Custos de Transação:</strong> ${detail.transactionCosts}</div>
+                      <div class="p-2 rounded bg-slate-950 border border-slate-800"><strong class="text-amber-400">Ruptura Path Dependence:</strong> ${detail.pathBreak}</div>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+
+              <!-- Synthesis Formulation -->
+              <div class="glass-panel rounded-2xl p-6 border border-slate-800 space-y-4">
+                <div class="flex items-center gap-2">
+                  <i data-lucide="file-check" class="w-5 h-5 text-emerald-400"></i>
+                  <div>
+                    <h3 class="text-base font-bold text-white">Formulações de Intervenção do Estudante</h3>
+                    <p class="text-xs text-slate-400">Redija sua resposta acadêmica à questão-chave articulando a Nova Economia Institucional.</p>
+                  </div>
+                </div>
+
+                <textarea
+                  id="inp-synthesis-text"
+                  rows="4"
+                  placeholder="Ex: Para redesenhar a tecnologia financeira a favor da cidadania popular, é imprescindível instituir moedas sociais digitais integradas a cooperativas de plataforma, reduzindo custos de transação e garantindo microcobertura paramétrica pública..."
+                  class="w-full rounded-xl bg-slate-950 border border-slate-800 p-3.5 text-xs sm:text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500"
+                >${this.synthesisAnswer}</textarea>
+
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
+                  <span class="text-xs text-slate-400">Propostas Selecionadas: <strong class="text-emerald-400 font-mono">${this.selectedProposals.length}</strong> de ${this.proposals.length}</span>
+
+                  <button
+                    type="button"
+                    onclick="app.finishLab(app.selectedProposals, document.getElementById('inp-synthesis-text').value)"
+                    class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-600 to-indigo-600 hover:from-emerald-500 hover:to-indigo-500 text-white font-bold text-sm shadow-xl shadow-emerald-950 transition-all transform hover:-translate-y-0.5 active:scale-95"
+                  >
+                    <span>Concluir Simulação & Gerar Relatório</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+
+            </div>
+          `;
+        }
+
+        // STEP 4: FINISHED OVERVIEW
+        else if (this.currentStep === 'finished') {
+          const p = this.selectedPersona;
+          view.innerHTML = `
+            <div class="max-w-4xl mx-auto py-8 animate-fade-in space-y-8">
+              <div class="glass-panel-glow-emerald rounded-3xl p-8 text-center space-y-4 border border-emerald-500/40">
+                <div class="inline-flex p-4 rounded-2xl bg-emerald-950 text-emerald-400 border border-emerald-700 shadow-lg">
+                  <i data-lucide="trophy" class="w-10 h-10"></i>
+                </div>
+                <h1 class="text-3xl sm:text-4xl font-extrabold text-white">Simulação Concluída com Sucesso!</h1>
+                <p class="text-xs sm:text-sm text-slate-300 max-w-2xl mx-auto leading-relaxed">
+                  Você completou as 3 rodadas de choques e formulou o pacote de inovações institucionais para <strong class="text-emerald-400">${p.name}</strong>.
+                </p>
+
+                <div class="flex flex-wrap items-center justify-center gap-4 pt-4">
+                  <button
+                    onclick="app.openReportModal()"
+                    class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm shadow-xl shadow-emerald-950 flex items-center gap-2 transition-all active:scale-95"
+                  >
+                    <i data-lucide="file-text" class="w-4 h-4"></i>
+                    <span>Gerar / Baixar Relatório em PDF</span>
+                  </button>
+
+                  <button
+                    onclick="app.openMacroModal()"
+                    class="px-5 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-sm font-semibold flex items-center gap-2 transition-all active:scale-95"
+                  >
+                    <i data-lucide="bar-chart-3" class="w-4 h-4 text-indigo-400"></i>
+                    <span>Ver Painel Macro (VaR)</span>
+                  </button>
+
+                  <button
+                    onclick="app.resetGame()"
+                    class="px-5 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-400 hover:text-white text-sm font-semibold flex items-center gap-2 transition-all"
+                  >
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    <span>Simular Outra Persona</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      },
+
+      selectedOptionTemp: null,
+
+      selectOptionInForm(optId) {
+        this.selectedOptionTemp = optId;
+        this.sound.playClick();
+        const round = this.scenarios[this.currentRoundIndex];
+        round.options.forEach(o => {
+          const card = document.getElementById(`opt-card-${o.id}`);
+          const ind = document.getElementById(`selected-indicator-${o.id}`);
+          if (card) {
+            if (o.id === optId) {
+              card.className = 'cursor-pointer rounded-2xl p-5 transition-all duration-200 border glass-panel-glow-emerald border-emerald-500 ring-2 ring-emerald-500/50 relative';
+              if (ind) ind.classList.replace('hidden', 'flex');
+            } else {
+              card.className = 'cursor-pointer rounded-2xl p-5 transition-all duration-200 border border-slate-800 glass-panel hover:border-slate-700 relative opacity-75';
+              if (ind) ind.classList.replace('flex', 'hidden');
+            }
+          }
+        });
+        document.getElementById('round-error-warning')?.classList.add('hidden');
+      },
+
+      submitCurrentRoundDecision() {
+        if (!this.selectedOptionTemp) {
+          this.sound.playWarning();
+          document.getElementById('round-error-warning')?.classList.remove('hidden');
+          return;
+        }
+        const rationale = document.getElementById('inp-round-rationale')?.value || '';
+        const optId = this.selectedOptionTemp;
+        this.selectedOptionTemp = null;
+        this.confirmDecision(optId, rationale);
+      },
+
+      toggleProposal(id) {
+        this.sound.playClick();
+        if (this.selectedProposals.includes(id)) {
+          if (this.selectedProposals.length > 1) {
+            this.selectedProposals = this.selectedProposals.filter(item => item !== id);
+          }
+        } else {
+          this.selectedProposals.push(id);
+        }
+        this.render();
+      }
+    };
+
+    // Auto-initialize when DOM is ready
+    document.addEventListener('DOMContentLoaded', () => {
+      app.init();
+    });
+  </script>
+</body>
+</html>
