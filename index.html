@@ -957,6 +957,13 @@
 
       openMobileModal() {
         this.sound.playClick();
+        const currentUrl = (window.location.href && !window.location.href.startsWith('file:') && !window.location.href.includes('localhost')) 
+          ? window.location.href 
+          : 'https://semiconductor-either-beside-joining.trycloudflare.com';
+        const inp = document.getElementById('inp-public-url');
+        const img = document.getElementById('mobile-qr-img');
+        if (inp) inp.value = currentUrl;
+        if (img) img.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(currentUrl)}`;
         document.getElementById('modal-mobile').classList.remove('hidden');
         lucide.createIcons();
       },
